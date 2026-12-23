@@ -186,8 +186,8 @@ footer a{color:var(--text)}
 
   <section class="hero">
     <h1>Каким будет <em>ваш салон</em> после LumiTech?</h1>
-    <p>Ответьте на несколько вопросов за минуту. Посчитаем примерную стоимость для вашей машины и дадим промокод на скидку до 4000 ₽.</p>
-    <div class="chips"><span>Подсветка салона</span><span>Звёздное небо</span><span>Внешняя подсветка низа машины</span><span>Магнитолы Teyes</span></div>
+    <p>Ответьте на несколько вопросов за минуту. Покажем примерную стоимость или поможем уточнить индивидуальную цену для вашей машины и дадим промокод на скидку до 4000 ₽.</p>
+    <div class="chips"><span>Подсветка салона</span><span>Звёздное небо</span><span>Внешняя подсветка низа машины</span><span>Магнитолы Teyes</span><span>Перетяжка потолка</span><span>Шумоизоляция и антискрип</span><span>Автозвук</span></div>
   </section>
 
   <main class="card" id="card" aria-live="polite"></main>
@@ -332,7 +332,10 @@ const Q = [
     {v:"complex", ic:"all",  t:"Комплекс", s:"Подсветка всего салона: двери, ноги, карманы дверей и торпеда"},
     {v:"sky",     ic:"star", t:"Звёздное небо", s:"Мерцающий потолок, как в премиум-авто"},
     {v:"under",   ic:"car",  t:"Внешняя подсветка низа машины", s:"Светодиодные ленты под машиной"},
-    {v:"teyes",   ic:"note", t:"Андроид-магнитола Teyes", s:"Магнитола вместе с установкой"}
+    {v:"teyes",   ic:"note", t:"Андроид-магнитола Teyes", s:"Магнитола вместе с установкой"},
+    {v:"headliner", ic:"all", t:"Перетяжка потолка", s:"Материал и стоимость уточним индивидуально"},
+    {v:"soundproof", ic:"mute", t:"Шумоизоляция и антискрип", s:"Стоимость зависит от объёма работ"},
+    {v:"audio", ic:"note", t:"Автозвук", s:"Подбор и установка оборудования"}
    ]},
   {key:"brand", type:"brands", title:"Какая марка у вашего автомобиля?", hint:"От марки зависит сложность разборки салона и цена."},
   {key:"body", type:"opts", cls:"three", title:"Какой тип кузова?", hint:"От размера салона зависит объём работы.",
@@ -369,7 +372,10 @@ const SERVICE = {
   complex:{t:"Комплексная подсветка салона"},
   sky:{t:"Звёздное небо в потолок", s:"Световые точки с мерцанием и регулировкой яркости."},
   under:{t:"Внешняя подсветка низа машины"},
-  teyes:{t:"Андроид-магнитола Teyes", s:"Магнитола вместе с установкой."}
+  teyes:{t:"Андроид-магнитола Teyes", s:"Магнитола вместе с установкой."},
+  headliner:{t:"Перетяжка потолка", s:"Уточним материал, состояние потолка и стоимость."},
+  soundproof:{t:"Шумоизоляция и антискрип", s:"Уточним зоны и объём работ."},
+  audio:{t:"Автозвук", s:"Подберём оборудование и уточним стоимость установки."}
 };
 
 const ans = {};
@@ -425,6 +431,7 @@ function lines(){
     if(s==="light"||s==="complex"){ const kit=ans.kit||"autokomp"; return {s, name:`${SERVICE[s].t} · ${KIT_NAME[kit]}`, ...lightPrice(kit)}; }
     if(s==="under"){ const u=UNDER.find(x=>x[0]===ans.under)||UNDER[0]; return {s, name:SERVICE.under.t, desc:u[0]+".", p:[u[1],u[1]]}; }
     if(s==="teyes") return {s, name:SERVICE.teyes.t, desc:SERVICE.teyes.s, p:[TEYES,TEYES]};
+    if(["headliner","soundproof","audio"].includes(s)) return {s, name:SERVICE[s].t, desc:SERVICE[s].s, p:null, open:SERVICE[s].t.toLowerCase()};
     if(s==="sky"){ const k=SKY[ans.body], from=k[1]===null;
       return {s, name:SERVICE.sky.t, p:[k[0], from?k[0]:k[1]], from, open:"комплект неба",
               desc:"Цена работы. Комплект неба считается отдельно, его цену обговорим."}; }
@@ -625,7 +632,7 @@ ${ans.ref?`Посоветовал(а): ${ans.ref}.\n`:ans.source&&ans.source!=="
         ${L.map(l=>`<div class="row"><div><b>${l.name}</b><span>${l.desc}</span></div><div class="sum">${l.p?(l.from?"от "+rub(l.p[0]):range(l.p)):(l.fee?"обсудим":"индивидуально")}</div></div>`).join("")}
         <div class="row minus"><div><b>Скидка за квиз</b><span>${disc?`по промокоду ${code}`:`действует при заказе от ${rub(DISCOUNT_FROM)}`}</span></div><div class="sum">${disc?"−"+rub(disc):"—"}</div></div>
         <div class="row total"><div><b>Итого примерно</b>${openText?`<span>${openText}</span>`:""}</div><div class="sum">${totalText}</div></div>
-        <div class="note">Точную цену назовём после осмотра машины: она зависит от модели, года и комплектации. Подсветку можно поставить и по отдельным зонам.</div>
+        <div class="note">Точную цену назовём после уточнения деталей и, при необходимости, осмотра машины: она зависит от модели, года и комплектации.${needsLight()?" Подсветку можно поставить и по отдельным зонам.":""}</div>
       </div>
 
       <div class="ticket">
